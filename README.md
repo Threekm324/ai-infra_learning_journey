@@ -17,6 +17,7 @@
 - [softmax 到底用在哪](notes/2026-11-26-softmax.md) — 2026-11-26，W1
 - [Transformer 观看笔记](Transformer%20learning/transformer%20notes.md) — 3B1B 深度学习系列 1–5
 - [我的疑问与解答](Transformer%20learning/questions.md)
+- [Attention Is All You Need 论文问答](Transformer%20learning/Attention%20Is%20All%20You%20Need%20-%20Q%26A.md) — 读论文时的问题与解答，按章节编号
 - [CUDA 笔记](CUDA/CUDA%20notes.md)
 - [OS 笔记](OS/OS-learning%20notes.md)
 
@@ -24,7 +25,7 @@
 
 ```
 PROGRESS.md             进度总表 + 每周清单 + 复盘
-Transformer learning/   3B1B 系列观看笔记（截图为主）
+Transformer learning/   3B1B 系列观看笔记（截图为主）+ 论文问答
 notes/                  2026-11 起的结构化笔记
 CUDA/                   CUDA
 OS/                     操作系统
