@@ -17,6 +17,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Q、K、V 到底是什么？打分和 softmax 是什么关系？ | §3.2.1 | 已答 | 2026-11-29 |
 | 2 | `d_k` 是什么？为什么 query 也用 `d_k`，没有 `d_q`？ | §3.2.1 / §3.2.2 | 已答 | 2026-11-29 |
+| 3 | RNN/CNN 之前是什么结构？encoder、decoder 在哪？加 attention、换 Transformer 各改了什么？ | 摘要 / §1 / §3.1 | 已答 | 2026-11-30 |
 
 ## 论文结构速查
 
@@ -85,8 +86,35 @@ V 不参与点积，只被 A 加权求和：`A(n×n)·V(n×d_v)→n×d_v`，任�
 - **一句话记住**：`d_k` 是 q 和 k 共用的尺子，`d_v` 是 v 自己的宽度。
 - **日期**：2026-11-29
 
+### Q3 · RNN/CNN 之前是什么结构？encoder、decoder 在哪？加 attention、换 Transformer 各改了什么？
+
+- **位置**：摘要前两句；§1；§3.1；图 1
+- **原句**："The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism."
+- **卡点**：不知道 encoder、decoder 在系统里的位置；也不清楚 attention 加进去前后到底改了什么。
+- **答**：任务都是「源句 → 目标句」。encoder 在源语侧，把源句读成一排表示；decoder 在目标语侧，逐词生成译文。两者中间那条「通道」，就是每一代的差别。
+
+![四代序列转换结构](assets/seq2seq-four-eras.png)
+
+| 代 | 中间通道 | 关键变化 |
+| :--- | :--- | :--- |
+| 统计机器翻译（2014 前） | 短语表 + 搜索 | 没有神经网络：对齐、短语表离线建好，解码器靠 n-gram 打分拼译文 |
+| RNN encoder-decoder（2014） | 一个固定向量 `c` | encoder 只交最后一步隐状态，长句被压扁 |
+| RNN + attention（2015） | 一排 `h_i` + 每步权重 | decoder 每步回头查源句，权重可解释成对齐 |
+| Transformer（2017） | 每层 cross-attention | 内部 self-attention、之间 cross-attention；没有循环，可并行 |
+
+CNN 路线（ConvS2S / ByteNet）用卷积换并行，但感受野有限，长依赖仍要堆层；§3.5 的「路径长度 O(1)」说的是 self-attention 一步就能连到任意位置。
+
+例：`猫追老鼠` → `the cat chases the mouse`，译到 `chases` 时——
+
+- SMT：短语表给出 `chases`，语言模型保证 `the cat` 的词序。
+- RNN：只有 `c`，没有「看哪里」这回事。
+- RNN+attention / Transformer：权重主要落在「追」，后者在每层 cross-attention 各做一次。
+
+- **一句话记住**：encoder 读源语、decoder 写目标语；attention 把「一个固定向量」换成「一排可查询的向量」；Transformer 把这种查询做成唯一连接方式。
+- **日期**：2026-11-30
+
 <!-- 新条目模板：
-### Q3 · 一句话问题
+### Q4 · 一句话问题
 
 - **位置**：§3.2.1，图 2
 - **原句**："..."
