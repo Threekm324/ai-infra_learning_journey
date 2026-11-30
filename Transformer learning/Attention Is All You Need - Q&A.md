@@ -100,7 +100,7 @@ V 不参与点积，只被 A 加权求和：`A(n×n)·V(n×d_v)→n×d_v`，任�
 | 统计机器翻译（2014 前） | 短语表 + 搜索 | 没有神经网络：对齐、短语表离线建好，解码器靠 n-gram 打分拼译文 |
 | RNN encoder-decoder（2014） | 一个固定向量 `c` | encoder 只交最后一步隐状态，长句被压扁 |
 | RNN + attention（2015） | 一排 `h_i` + 每步权重 | decoder 每步回头查源句，权重可解释成对齐 |
-| Transformer（2017） | 每层 cross-attention | 内部 self-attention、之间 cross-attention；没有循环，可并行 |
+| Transformer（2017） | 每层 cross-attention | 内部 self-attention、之间 cross-attention；没有循环，任意两位置直连 |
 
 **换几个比喻，把四代串一遍**
 
@@ -124,7 +124,20 @@ V 不参与点积，只被 A 加权求和：`A(n×n)·V(n×d_v)→n×d_v`，任�
 
 ![圆桌会议版 Transformer](assets/transformer-roundtable.png)
 
-CNN 路线（ConvS2S / ByteNet）用卷积换并行，但感受野有限，长依赖仍要堆层；§3.5 的「路径长度 O(1)」说的是 self-attention 一步就能连到任意位置。
+**CNN 呢？它也能并行**
+
+ConvS2S / ByteNet 把 RNN 换成卷积：训练时所有位置同时算，顺序操作 O(1)，这一点和 Transformer 一样——所以「并行」不是分水岭，分水岭是「一层能看多远、权重随不随内容变」。
+
+| 路线 | 训练并行 | 一层连接 | 最远路径 | 每层代价 | 权重 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| RNN | 否，逐词 | 上一步隐状态 | O(n) | O(n·d²) | 固定 |
+| CNN | 是 | 左右 k/2 个邻居 | 普通 O(n/k)，膨胀 O(log_k n) | O(k·n·d²) | 固定卷积核 |
+| self-attention | 是 | 全部 n 个位置 | O(1) | O(n²·d) | 由 Q·K 现算 |
+
+打个比方：卷积像一排人只跟邻座交头接耳，消息一跳一跳传，传到队尾已经走样；注意力像每人手里有全场名牌，直接点名。代价是点名得给每个人发一张卡——n² 张，句长一长就贵。
+
+所以论文不否认卷积能并行，它针对的是「局部核 + 固定权重」：想连远处得靠堆层，想换一种「怎么看」得整个重训。翻译句长通常几十，n² 比 n·d² 还便宜，注意力这时划算；n 很大时反而贵，后来的高效注意力就是在补这个。视觉里卷积仍是主力，也说明不是全面碾压。
+
 
 例：`猫追老鼠` → `the cat chases the mouse`，译到 `chases` 时——
 
