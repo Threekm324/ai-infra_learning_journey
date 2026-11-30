@@ -102,6 +102,28 @@ V 不参与点积，只被 A 加权求和：`A(n×n)·V(n×d_v)→n×d_v`，任�
 | RNN + attention（2015） | 一排 `h_i` + 每步权重 | decoder 每步回头查源句，权重可解释成对齐 |
 | Transformer（2017） | 每层 cross-attention | 内部 self-attention、之间 cross-attention；没有循环，可并行 |
 
+**换几个比喻，把四代串一遍**
+
+- SMT 像手工作坊：零件箱（短语表）里全是切好的词块，装配工（解码搜索）按单子取件，质检员（n-gram）只认「顺不顺口」。
+- RNN 像记性差的同传：听完中文只准带一张便利贴进小黑屋，凭记忆写英文；句子一长，便利贴写不下。
+- RNN+attention 像允许回头瞟原文的同传：写 `chases` 时目光落在「追」，写 `cat` 时落在「猫」。
+- Transformer 像圆桌会议：每个词一个座位，人手问题卡 Q、名牌 K、资料袋 V；一轮就是所有人同时互相看一遍。
+
+**全结构对照：会议里谁在干什么**
+
+| 组件 | 会议里的角色 | 一句话 |
+| :--- | :--- | :--- |
+| 词向量 + 位置编码 | 与会者 + 座位号 | 没有座位号，圆桌分不清谁先谁后 |
+| self-attention | 互相看名牌、交换资料 | 每个词按相关度把别人的资料汇总到自己这页 |
+| 多头 | 8 张桌子同时开 | 各组聊不同关系：语法、指代、位置、语义 |
+| mask | 只许看左边 | decoder 不能偷看还没写出来的词 |
+| cross-attention | 隔窗向 encoder 要纪要 | Q 是 decoder 当前这格，K/V 是 encoder 全部位置 |
+| FFN | 散会回工位消化 | 逐位置独立，不跟别的座位串门 |
+| 残差 + LayerNorm | 原稿别丢 + 统一格式 | 层再深也不至于开丢自己 |
+| ×6 层 | 同一套会开六轮 | 越往后越抽象：词形 → 短语 → 句意 |
+
+![圆桌会议版 Transformer](assets/transformer-roundtable.png)
+
 CNN 路线（ConvS2S / ByteNet）用卷积换并行，但感受野有限，长依赖仍要堆层；§3.5 的「路径长度 O(1)」说的是 self-attention 一步就能连到任意位置。
 
 例：`猫追老鼠` → `the cat chases the mouse`，译到 `chases` 时——
@@ -110,7 +132,9 @@ CNN 路线（ConvS2S / ByteNet）用卷积换并行，但感受野有限，长�
 - RNN：只有 `c`，没有「看哪里」这回事。
 - RNN+attention / Transformer：权重主要落在「追」，后者在每层 cross-attention 各做一次。
 
-- **一句话记住**：encoder 读源语、decoder 写目标语；attention 把「一个固定向量」换成「一排可查询的向量」；Transformer 把这种查询做成唯一连接方式。
+把镜头拉近到 decoder：写 `cat` 时向「猫」要资料，写 `chases` 时向「追」要资料，写 `the mouse` 时向「老鼠」要资料；每写完一个词就接到队尾，再开一轮——这就是自回归。
+
+- **一句话记住**：encoder 读源语、decoder 写目标语；attention 把「一个固定向量」换成「一排可查询的向量」；Transformer 把这种查询开成一场所有人同时发言的圆桌会议。
 - **日期**：2026-11-30
 
 <!-- 新条目模板：
